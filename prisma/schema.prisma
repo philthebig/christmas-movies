@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// The permanent list of films.
+model Movie {
+  id        Int      @id @default(autoincrement())
+  title     String
+  year      Int
+  posterUrl String?
+  note      String?
+  createdAt DateTime @default(now())
+  watches   Watch[]
+
+  @@unique([title, year])
+}
+
+/// One row = "we watched this film during this season (calendar year)".
+/// A new year has no rows yet, so every checkbox starts unchecked.
+model Watch {
+  movieId   Int
+  season    Int
+  watchedAt DateTime @default(now())
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@id([movieId, season])
+}
