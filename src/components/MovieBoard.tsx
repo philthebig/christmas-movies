@@ -6,6 +6,7 @@ import { setWatched } from "@/app/actions";
 import type { MovieCardData } from "@/lib/types";
 import { MovieCard } from "./MovieCard";
 import { MovieDialog } from "./MovieDialog";
+import { PickerDialog } from "./PickerDialog";
 
 const FILTERS = [
   { id: "all", label: "All" },
@@ -50,6 +51,7 @@ export function MovieBoard({ movies, season, autoPosters }: Props) {
   const [lingering, setLingering] = useState<number[]>([]);
   const [stamped, setStamped] = useState<number[]>([]);
   const [dialog, setDialog] = useState<{ movie: MovieCardData | null } | null>(null);
+  const [picking, setPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useSharedListSync();
 
@@ -77,7 +79,11 @@ export function MovieBoard({ movies, season, autoPosters }: Props) {
   const visible = shown.filter(
     (m) => filter === "all" || lingering.includes(m.id) || m.watched === (filter === "watched"),
   );
-  const counts: Record<Filter, number> = { all: total, towatch: total - done, watched: done };
+  const counts: Record<Filter, number> = {
+    all: total,
+    towatch: total - done,
+    watched: done,
+  };
 
   return (
     <>
@@ -111,9 +117,20 @@ export function MovieBoard({ movies, season, autoPosters }: Props) {
             </button>
           ))}
         </div>
-        <button type="button" className="button button-gold add" onClick={() => setDialog({ movie: null })}>
-          Add a film
-        </button>
+        <div className="toolbar-actions">
+          <button
+            type="button"
+            className="button button-quiet pick"
+            onClick={() => setPicking(true)}
+            disabled={total === done}
+            title={total === done ? "Nothing left to watch this year" : undefined}
+          >
+            <span aria-hidden="true">🎁</span> Pick for us
+          </button>
+          <button type="button" className="button button-gold add" onClick={() => setDialog({ movie: null })}>
+            Add a film
+          </button>
+        </div>
       </div>
 
       {visible.length > 0 ? (
@@ -160,6 +177,7 @@ export function MovieBoard({ movies, season, autoPosters }: Props) {
         </div>
       )}
 
+      {picking && <PickerDialog films={shown.filter((m) => !m.watched)} onClose={() => setPicking(false)} />}
       {dialog && <MovieDialog movie={dialog.movie} autoPosters={autoPosters} onClose={() => setDialog(null)} />}
     </>
   );
